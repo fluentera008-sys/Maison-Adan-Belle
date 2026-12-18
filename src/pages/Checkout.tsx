@@ -19,7 +19,7 @@ interface FormState {
 
 export default function Checkout() {
   const { lines, subtotal, clear } = useCart();
-  const { user, profile } = useAuth();
+  const { profile } = useAuth();
   const navigate = useNavigate();
   const [settings, setSettings] = useState<StoreSettings | null>(null);
   const [form, setForm] = useState<FormState>({

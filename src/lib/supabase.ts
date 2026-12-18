@@ -3,9 +3,10 @@ import { createClient } from '@supabase/supabase-js';
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string;
 
-if (!supabaseUrl || !supabaseAnonKey) {
-  throw new Error('Missing Supabase configuration. Check your environment variables.');
-}
+export const isSupabaseConfigured = Boolean(supabaseUrl && supabaseAnonKey);
+
+const clientUrl = supabaseUrl || 'https://example.invalid';
+const clientKey = supabaseAnonKey || 'missing-supabase-anon-key';
 
 // The preview sandbox occasionally drops outbound connections ("Failed to fetch").
 // Retry transient network failures a few times with a short backoff so the UI
@@ -22,7 +23,7 @@ async function retryingFetch(input: RequestInfo | URL, init?: RequestInit, attem
   }
 }
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+export const supabase = createClient(clientUrl, clientKey, {
   auth: {
     persistSession: true,
     autoRefreshToken: true,

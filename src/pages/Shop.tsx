@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Filter, PackageSearch, SlidersHorizontal, X } from 'lucide-react';
+import { PackageSearch, SlidersHorizontal, X } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import type { Category, Product } from '@/lib/types';
 import ProductCard from '@/components/shop/ProductCard';
@@ -80,8 +80,6 @@ export default function Shop() {
   }
 
   const activeCategory = categories.find((c) => c.slug === categorySlug);
-  const filters = useMemo(() => ({ categorySlug, query, sort, band }), [categorySlug, query, sort, band]);
-
   const filterPanel = (
     <div className="space-y-8">
       <div>

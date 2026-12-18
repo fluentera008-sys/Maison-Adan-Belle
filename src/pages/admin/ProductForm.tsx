@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, ImagePlus, Loader2, Save, Trash2, X } from 'lucide-react';
+import { ArrowLeft, ImagePlus, Loader2, Save, Trash2 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import type { Category, ProductImage } from '@/lib/types';
 import Spinner from '@/components/common/Spinner';
@@ -110,7 +110,6 @@ export default function AdminProductForm() {
       is_new: form.is_new,
     };
 
-    let productId = id;
     if (isEdit) {
       const { error } = await supabase.from('products').update(payload).eq('id', id);
       if (error) {
@@ -119,13 +118,12 @@ export default function AdminProductForm() {
         return;
       }
     } else {
-      const { data, error } = await supabase.from('products').insert(payload).select('id').single();
+      const { error } = await supabase.from('products').insert(payload);
       if (error) {
         setServerError(error.message.includes('duplicate') ? 'A product with this URL slug already exists.' : error.message);
         setSaving(false);
         return;
       }
-      productId = data.id;
     }
 
     nav('/admin/products');

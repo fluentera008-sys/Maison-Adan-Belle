@@ -4,6 +4,9 @@ import { CartProvider } from '@/context/CartContext';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import ScrollToTop from '@/components/layout/ScrollToTop';
+import { isSupabaseConfigured } from '@/lib/supabase';
+
+const routerBase = import.meta.env.BASE_URL === '/' ? undefined : import.meta.env.BASE_URL.replace(/\/$/, '');
 
 import Home from '@/pages/Home';
 import Shop from '@/pages/Shop';
@@ -33,8 +36,22 @@ import AdminSettings from '@/pages/admin/Settings';
 import NotFound from '@/pages/NotFound';
 
 export default function App() {
+  if (!isSupabaseConfigured) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-cream-100 px-6 text-center text-cream-50">
+        <div className="max-w-md">
+          <p className="text-xs uppercase tracking-[0.35em] text-amber-500">Maison Adan Belle</p>
+          <h1 className="mt-4 font-serif text-3xl">The boutique is preparing to open</h1>
+          <p className="mt-4 text-sm leading-relaxed text-neutral-400">
+            This deployment is missing its store connection. Add the public Supabase settings to the Vercel project and redeploy.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={routerBase}>
       <AuthProvider>
         <CartProvider>
           <ScrollToTop />
