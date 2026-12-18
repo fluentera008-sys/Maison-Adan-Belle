@@ -2,9 +2,9 @@
 
 ## Product intent & audience
 
-- E-commerce storefront built on Vite + React (JSX, Tailwind, lucide-react), backed by Supabase.
+- E-commerce storefront built on Vite + React (JSX, Tailwind, lucide-react), backed by Supabase; deployed on Vercel.
 - Brand name: **Maison Adan Belle** — applied across header, footer, admin sidebar, tab title, and store settings.
-- Catalog spans six categories: Makeup, Skincare, Fashion, Accessories, Fragrance, Haircare — 32 products with real photos, prices, and stock levels.
+- Catalog spans six categories: Makeup, Skincare, Fashion, Accessories, Fragrance, Haircare — 32 active products with real photos, prices, and stock levels (verified present in DB).
 - Audience: beauty/fashion shoppers; homepage surfaces New Arrivals and Best Sellers sections with varied product grids.
 - Product detail pages show star ratings and written customer reviews; signed-in shoppers can rate products 1–5 stars via a review form.
 - Includes an admin dashboard for managing products; users must be promoted to admin.
@@ -32,12 +32,14 @@
 - Wishlist typing workaround: cast Supabase joined product rows through `unknown` when needed.
 - Automatic retry logic for failed Supabase requests heals momentary network hiccups instead of rendering an empty store.
 - Seeding multi-row inserts is error-prone — verify insert batches after errors and re-run.
-- **RLS fix (recent):** public product reads were blocked by an overly restrictive policy that invoked an admin-only helper. Separated anonymous (public catalog) read policies from signed-in/admin ones so visitors can browse without admin access. Fix saved as a project migration. If "no products appear for first-time visitors," check RLS anon SELECT policies first, not just data or network.
+- **RLS fix 1:** public anon product reads were blocked by an overly restrictive policy invoking an admin-only helper. Separated anon (public catalog) read policies from signed-in/admin ones; saved as a project migration. If "no products for first-time visitors," check RLS anon SELECT policies first.
+- **RLS fix 2 (recent):** signed-in users' catalog reads were also blocked — the signed-in policy checked `is_admin()`, but that helper lacked EXECUTE permission for authenticated users. Fixed by repairing the helper's permissions (public/admin separation preserved; non-admins not given admin access). No data/design changes were needed — DB already had 32 active products.
+- **Deployment note:** Vercel may serve a stale build; after policy/permission fixes, user must Redeploy from Vercel and hard-refresh the browser.
 
 ## Open questions & assumptions
 
 - Assumes user will create their own admin account to manage products.
 - Some product photos may need replacement by the user later.
 - Checkout/cart flow details not yet confirmed.
-- If empty pages persist despite corrected anon policies + retries, investigate Supabase client config, environment keys, or table exposure in the API rather than assuming network again.
+- If empty pages persist despite corrected policies + retries, check Supabase client config, environment keys on Vercel, or table exposure in the API — verify Vercel env vars are set for the deployed project.
 - Review moderation (admin approval, filtering) not yet addressed.
